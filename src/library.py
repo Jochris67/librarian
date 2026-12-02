@@ -29,3 +29,5 @@ if __name__ == "__main__":
     lib_ui = LIB_UI_LAYER(
         services=lib_service
     )
+
+    lib_ui.render()
