@@ -1,0 +1,1 @@
+# handles configuration setting for connecting to a simple local MySQL database. simply change teh variable values here and it will be used by the real repo connection
