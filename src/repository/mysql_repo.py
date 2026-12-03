@@ -22,7 +22,7 @@ class MYSQL_REPOSITORY(LIB_REPOSITORY_LAYER):
         )
 
         if not use_existing_db or not self.__db_exists(): self.__create_db()
-
+        
         self.__CONN.database = cfg.DB_NAME
 
 

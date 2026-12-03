@@ -20,10 +20,10 @@ EMAIL_DATA_DIRECTORY_PATH = BASE_DIR / "data" # data is outside of src
 if __name__ == "__main__":
     exec_mode = parse_cli_arguments()
     
-    lib_repo = create_repository(exec_mode)
+    lib_repository = create_repository(exec_mode)
 
     lib_service = LIB_SERVICE_LAYER(
-        repository=lib_repo,
+        repository=lib_repository,
         email_data_dir_path=EMAIL_DATA_DIRECTORY_PATH,
         borrow_period=DEFAULT_BORROW_PERIOD,
         reserve_period=DEFAULT_RESERVE_PERIOD

@@ -73,9 +73,9 @@ CREATE TABLE returned_books_log (
     return_log_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     book_id INT UNSIGNED NOT NULL,
     visitor_id INT UNSIGNED NOT NULL,
-    borrow_date DATE NOT NULL, -- copied from the currently_borrowed_books entry
-    due_date DATE NOT NULL, -- copied from the currently_borrowed_books entry
-    return_date DATE NOT NULL, -- the simulated current date, given by python
+    borrow_date DATE NOT NULL,  -- copied from the currently_borrowed_books entry
+    due_date DATE NOT NULL,     -- copied from the currently_borrowed_books entry
+    return_date DATE NOT NULL,  -- the simulated current date, given by python
     CONSTRAINT fk_returned_book FOREIGN KEY (book_id) REFERENCES books(book_id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_returning_visitor FOREIGN KEY (visitor_id) REFERENCES visitor(visitor_id)
