@@ -1,0 +1,79 @@
+-- THIS SHOULD BE THE STRUCTURE OF THE LIBRARY DATABASE, executed by repository/mysql_repo.py (seed rows come from seed_data.py)
+
+-- Trigger these DDLs only when the DB has not exist yet OR when its dbInit/clean_db mode
+
+DROP DATABASE IF EXISTS library_db;
+CREATE DATABASE library_db;
+USE library_db;
+
+-- For simplicity since this is not a database course, 
+-- the db structure is centered on functional library book lending
+-- no need for proper 3NF or complete database structure, simple, logical, robust demo
+
+
+-- FIXED 5 distinct books READ ONLY
+-- 1 books : 1 currently_borrrowed_books
+-- each book can only exist one at a time in currently_borrowed_books
+CREATE TABLE books (
+    book_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    author VARCHAR(100) NOT NULL,
+    description VARCHAR(500) NOT NULL
+) ENGINE=InnoDB;
+
+
+-- FIXED 3 visitor identities READ ONLY
+-- 1 visitor : M currently_borrowed_books 
+-- each visitor can borrow any number of books at a time
+CREATE TABLE visitor (
+    visitor_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+) ENGINE=InnoDB;
+
+
+-- list of books currently borrowed,
+-- 1 currently_borrowed_books : 1 books
+-- at most 5 distinct books could be currently borrowed
+-- when books are borrowed they're inserted to this list
+-- when books are returned they're deleted from this list
+CREATE TABLE currently_borrowed_books (
+    borrow_log_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    book_id INT UNSIGNED NOT NULL UNIQUE,
+    visitor_id INT UNSIGNED NOT NULL,
+    borrow_date DATE NOT NULL,
+    due_date DATE NOT NULL,
+    CONSTRAINT fk_borrowed_book FOREIGN KEY (book_id) REFERENCES books(book_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_borrower_visitor FOREIGN KEY (visitor_id) REFERENCES visitor(visitor_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+
+-- FIFO queue of book reservations made by visitors
+-- When a book is still currently borrowed, other first in visitors that want to borrow it can reserve the book indefinitely .
+-- When that book is returned, the first out visitor that reserved that book gets a notification and can borrow it within the same day the book is returned.
+-- The next day if that visitor had not borrowed their reserved book, that reservation is forcefully deleted and next first out visitor gets a notification
+-- and can borrow it within the same day the book reservation is deleted. If there is no visitor that reserved it then the book is free to be borrowed by anyone.
+CREATE TABLE book_reservations_queue (
+    reservations_order INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    book_id INT UNSIGNED NOT NULL,
+    visitor_id INT UNSIGNED NOT NULL,
+    UNIQUE (book_id, visitor_id),
+    CONSTRAINT fk_reserved_book FOREIGN KEY (book_id) REFERENCES books(book_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_reserving_visitor FOREIGN KEY (visitor_id) REFERENCES visitor(visitor_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+
+-- append-only log of returned books, only used by the "Returning" column of the reporting screen
+CREATE TABLE returned_books_log (
+    return_log_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    book_id INT UNSIGNED NOT NULL,
+    visitor_id INT UNSIGNED NOT NULL,
+    return_date DATE NOT NULL,
+    CONSTRAINT fk_returned_book FOREIGN KEY (book_id) REFERENCES books(book_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_returning_visitor FOREIGN KEY (visitor_id) REFERENCES visitor(visitor_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB;
