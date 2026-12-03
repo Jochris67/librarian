@@ -31,7 +31,7 @@ class LIB_UI_LAYER():
         bar = ttk.Frame(root)
         bar.pack(padx=10, pady=8, fill="x")
         ttk.Label(bar, text="User:").pack(side="left")
-        self.__VISITORS = self.__SERVICES.get_visitors()
+        self.__VISITORS = self.__SERVICES.get_all_visitors()
         self.__USER = ttk.Combobox(bar, values=[f"{v.visitor_id}. {v.name}" for v in self.__VISITORS],
                                    state="readonly", width=24)
         self.__USER.current(0)
