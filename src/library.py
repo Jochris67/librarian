@@ -1,29 +1,32 @@
 from pathlib import Path
 
-from services.cli_arg_parser import ExecMode, parse_cli_arguments
+from repository.library_repository import create_repository
+from services.cli_arg_parser import parse_cli_arguments
 from services.library_services import LIB_SERVICE_LAYER
 from ui.library_ui import LIB_UI_LAYER
 
+# set default borrow period in days for service layer
+DEFAULT_BORROW_PERIOD = 7
+# set default reserve period in days for service layer
+# note this should be the days a reserving visitor have exclusive access to borrow their reserved book
+# so starting from the day the book is returned, thats day 1 of this reserve period, after these days the book is set to be free to be borrowed by anyone
+DEFAULT_RESERVE_PERIOD = 2
+
 # resolved by relative path from this program's path
-BASE_DIR = Path(__file__).resolve().parent
-EMAIL_DATA_DIRECTORY_PATH = BASE_DIR / "data"
+BASE_DIR = Path(__file__).resolve().parent.parent
+EMAIL_DATA_DIRECTORY_PATH = BASE_DIR / "data" # data is outside of src
+
 
 if __name__ == "__main__":
-    lib_repo = None
-    match parse_cli_arguments():
-        case ExecMode.INITIALIZE_CLEAN_DB:
-            from repository.mysql_repo import MYSQL_REPOSITORY
-            lib_repo = MYSQL_REPOSITORY(use_existing_db=False)
-        case ExecMode.USE_EXISTING_DB:
-            from repository.mysql_repo import MYSQL_REPOSITORY
-            lib_repo = MYSQL_REPOSITORY(use_existing_db=True)
-        case ExecMode.USE_MOCKUP_DB:
-            from repository.mockup_repo import MOCKUP_REPOSITORY
-            lib_repo = MOCKUP_REPOSITORY()
+    exec_mode = parse_cli_arguments()
+    
+    lib_repo = create_repository(exec_mode)
 
     lib_service = LIB_SERVICE_LAYER(
         repository=lib_repo,
-        email_data_dir_path=EMAIL_DATA_DIRECTORY_PATH
+        email_data_dir_path=EMAIL_DATA_DIRECTORY_PATH,
+        borrow_period=DEFAULT_BORROW_PERIOD,
+        reserve_period=DEFAULT_RESERVE_PERIOD
     )
 
     lib_ui = LIB_UI_LAYER(

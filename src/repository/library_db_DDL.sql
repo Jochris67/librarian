@@ -1,4 +1,4 @@
--- THIS SHOULD BE THE STRUCTURE OF THE LIBRARY DATABASE, executed by repository/mysql_repo.py (seed rows come from seed_data.py)
+-- THIS SHOULD BE THE STRUCTURE OF THE LIBRARY DATABASE, executed by repository/mysql_repo.py
 
 -- Trigger these DDLs only when the DB has not exist yet OR when its dbInit/clean_db mode
 
@@ -40,8 +40,8 @@ CREATE TABLE currently_borrowed_books (
     borrow_log_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     book_id INT UNSIGNED NOT NULL UNIQUE,
     visitor_id INT UNSIGNED NOT NULL,
-    borrow_date DATE NOT NULL,
-    due_date DATE NOT NULL,
+    borrow_date DATE NOT NULL, -- the simulated current date, given by python (never CURDATE())
+    due_date DATE NOT NULL, -- python side: borrow_date + borrow_period
     CONSTRAINT fk_borrowed_book FOREIGN KEY (book_id) REFERENCES books(book_id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_borrower_visitor FOREIGN KEY (visitor_id) REFERENCES visitor(visitor_id)
@@ -51,13 +51,15 @@ CREATE TABLE currently_borrowed_books (
 
 -- FIFO queue of book reservations made by visitors
 -- When a book is still currently borrowed, other first in visitors that want to borrow it can reserve the book indefinitely .
--- When that book is returned, the first out visitor that reserved that book gets a notification and can borrow it within the same day the book is returned.
--- The next day if that visitor had not borrowed their reserved book, that reservation is forcefully deleted and next first out visitor gets a notification
+-- When that book is returned, the first out visitor that reserved that book gets an email notification and can borrow it within the same day the book is returned.
+-- The next day if that visitor had not borrowed their reserved book, that reservation is forcefully deleted and next first out visitor gets an email notification
 -- and can borrow it within the same day the book reservation is deleted. If there is no visitor that reserved it then the book is free to be borrowed by anyone.
+-- NOTE one visitor CANT reserve the same book more than once
 CREATE TABLE book_reservations_queue (
     reservations_order INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     book_id INT UNSIGNED NOT NULL,
     visitor_id INT UNSIGNED NOT NULL,
+    hold_start_date DATE NULL, -- set (by python) on the day this visitor became first out with exclusive access to the book, else NULL
     UNIQUE (book_id, visitor_id),
     CONSTRAINT fk_reserved_book FOREIGN KEY (book_id) REFERENCES books(book_id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -71,9 +73,32 @@ CREATE TABLE returned_books_log (
     return_log_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     book_id INT UNSIGNED NOT NULL,
     visitor_id INT UNSIGNED NOT NULL,
-    return_date DATE NOT NULL,
+    borrow_date DATE NOT NULL, -- copied from the currently_borrowed_books entry
+    due_date DATE NOT NULL, -- copied from the currently_borrowed_books entry
+    return_date DATE NOT NULL, -- the simulated current date, given by python
     CONSTRAINT fk_returned_book FOREIGN KEY (book_id) REFERENCES books(book_id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_returning_visitor FOREIGN KEY (visitor_id) REFERENCES visitor(visitor_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+
+-- the simulated "today" of the app, one row only, python advances it on command
+CREATE TABLE simulation_clock (
+    clock_id TINYINT UNSIGNED PRIMARY KEY,
+    sim_date DATE NOT NULL
+) ENGINE=InnoDB;
+
+-- seed data
+INSERT INTO simulation_clock (clock_id, sim_date) VALUES (1, CURDATE());
+
+INSERT INTO books (title, author, description) VALUES
+    ("Rainbow Truppe", "Andrea Hirata", "A troupe of kids and their school."),
+    ("Clean Code", "Robert C. Martin", "A handbook of agile software craftsmanship."),
+    ("Design Patterns", "Erich Gamma et al.", "Elements of reusable object-oriented software."),
+    ("The Pragmatic Programmer", "Hunt & Thomas", "From journeyman to master."),
+    ("Refactoring", "Martin Fowler", "Improving the design of existing code.");
+
+INSERT INTO visitor (name) VALUES
+    ("Neil Yapson"),
+    ("Joshua Christoper"),
+    ("Stephen Matthews");

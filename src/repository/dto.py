@@ -1,5 +1,6 @@
 # Immutable DTOs returned by the repository/service layers
 from dataclasses import dataclass
+from datetime import date
 
 
 @dataclass(frozen=True)
@@ -15,11 +16,40 @@ class VisitorDTO:
     name: str
 
 
-# one (book, visitor) link: used for current loans, queued reservations and the returned-books log
+# one (book, visitor) link: used for the returned-books log
 @dataclass(frozen=True)
 class LinkDTO:
     book_id: int
     visitor_id: int
+
+
+# a book currently borrowed
+@dataclass(frozen=True)
+class LoanDTO:
+    book_id: int
+    visitor_id: int
+    borrow_date: date
+    due_date: date
+
+
+# a visitor waiting in the FIFO queue of a book; hold_start is set (to a date) while this visitor has the exclusive right to borrow it
+@dataclass(frozen=True)
+class ReservationDTO:
+    book_id: int
+    visitor_id: int
+    hold_start: date | None
+
+
+# everything the UI needs to show about one book
+@dataclass(frozen=True)
+class BookStatusDTO:
+    book_id: int
+    title: str
+    author: str
+    borrower: str | None        # name of the current borrower
+    due_date: date | None
+    queue: tuple[str, ...]      # names of the reserving visitors, first out first
+    hold_until: date | None     # last day the first in queue has exclusive access (book returned, waiting for pickup)
 
 
 @dataclass(frozen=True)
@@ -30,7 +60,7 @@ class ReportRowDTO:
     returning: int
 
 
-# event published by the service when a book is returned; reserved_by is the next visitor in the FIFO queue (if any)
+# event published by the service when a book becomes available for the next visitor in its queue (or is simply returned)
 @dataclass(frozen=True)
 class BookReturnedEvent:
     book: BookDTO

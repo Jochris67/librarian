@@ -30,7 +30,7 @@ def parse_cli_arguments() -> ExecMode:
     group = parser.add_mutually_exclusive_group(required=True)
 
     group.add_argument(
-        "--dbInit",
+        "--dbInit", # by standards -- is for complete flag names, - for abbreviations not supported
         type=parse_strict_bool,
         dest="dbInit",
         metavar="{True,False}",

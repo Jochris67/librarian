@@ -28,8 +28,8 @@ class EmailObserver(Observer):
         self.__EMAIL_DATA_DIR = email_data_dir_path
 
     def update(self, event: BookReturnedEvent) -> None:
-        if event.reserved_by is None:
-            return
+        if event.reserved_by is None: return
+        
         self.__EMAIL_DATA_DIR.mkdir(parents=True, exist_ok=True)
         name = event.reserved_by.name
         (self.__EMAIL_DATA_DIR / f"email_{name}_email.txt").write_text(
