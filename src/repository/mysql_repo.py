@@ -79,7 +79,9 @@ class MYSQL_REPOSITORY(LIB_REPOSITORY_LAYER):
 
 
     def get_all_visitors(self) -> list[VisitorDTO]:
-        rows = self.__run("SELECT visitor_id, name FROM visitor ORDER BY visitor_id")
+        rows = self.__run(
+            "SELECT visitor_id, name FROM visitor ORDER BY visitor_id"
+        )
         return [VisitorDTO(*row) for row in rows]
 
     def get_visitor(self, visitor_id: int) -> VisitorDTO | None:
@@ -104,7 +106,7 @@ class MYSQL_REPOSITORY(LIB_REPOSITORY_LAYER):
             (new_date,)
         )
 
-    # ---- current loans
+
     def get_all_borrowed_books(self) -> list[LoanDTO]:
         rows = self.__run(
             "SELECT book_id, visitor_id, borrow_date, due_date "
@@ -133,7 +135,7 @@ class MYSQL_REPOSITORY(LIB_REPOSITORY_LAYER):
             (book_id,)
         )
 
-    # ---- reservation queue
+
     def get_all_reservations(self) -> list[ReservationDTO]:
         rows = self.__run(
             "SELECT book_id, visitor_id, hold_start_date "
@@ -168,7 +170,7 @@ class MYSQL_REPOSITORY(LIB_REPOSITORY_LAYER):
             (book_id, visitor_id)
         )
 
-    # ---- append-only return log
+
     def get_all_returned_books(self) -> list[LinkDTO]:
         rows = self.__run(
             "SELECT book_id, visitor_id FROM returned_books_log ORDER BY return_log_id"
@@ -176,7 +178,6 @@ class MYSQL_REPOSITORY(LIB_REPOSITORY_LAYER):
         return [LinkDTO(*row) for row in rows]
 
     def get_returned_book(self, book_id: int) -> LinkDTO | None:
-        # A book can appear more than once in this append-only log; return its latest record.
         row = self.__run_one(
             "SELECT book_id, visitor_id FROM returned_books_log "
             "WHERE book_id = %s ORDER BY return_log_id DESC LIMIT 1",

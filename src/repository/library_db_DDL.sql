@@ -7,7 +7,7 @@ CREATE DATABASE library_db;
 USE library_db;
 
 -- For simplicity since this is not a database course, 
--- the db structure is centered on functional library book lending
+-- the db structure is centered on functional library book lending, but here the act is revered to as BORROW
 -- no need for proper 3NF or complete database structure, simple, logical, robust demo
 
 

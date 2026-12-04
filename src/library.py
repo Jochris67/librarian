@@ -13,9 +13,9 @@ DEFAULT_BORROW_PERIOD = 7
 DEFAULT_RESERVE_PERIOD = 2
 
 # resolved by relative path from this program's path
-BASE_DIR = Path(__file__).resolve().parent.parent
-EMAIL_DATA_DIRECTORY_PATH = BASE_DIR / "data" # data is outside of src
-
+BASE_DIR = Path(__file__).resolve().parent.parent # outside of src
+EMAIL_DATA_DIRECTORY_PATH = BASE_DIR / "email_data"
+ADMIN_DATA_DIRECTORY_PATH = BASE_DIR / "admin_data" # NEW PATH FOR ADMIN DATA
 
 if __name__ == "__main__":
     exec_mode = parse_cli_arguments()
@@ -25,6 +25,7 @@ if __name__ == "__main__":
     lib_service = LIB_SERVICE_LAYER(
         repository=lib_repository,
         email_data_dir_path=EMAIL_DATA_DIRECTORY_PATH,
+        admin_data_dir_path=ADMIN_DATA_DIRECTORY_PATH,
         borrow_period=DEFAULT_BORROW_PERIOD,
         reserve_period=DEFAULT_RESERVE_PERIOD
     )

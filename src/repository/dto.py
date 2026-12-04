@@ -55,13 +55,26 @@ class BookStatusDTO:
 @dataclass(frozen=True)
 class ReportRowDTO:
     visitor_name: str
-    lending: int
-    booking: int
-    returning: int
+    books_borrowed: int
+    books_reserved: int
+    books_returned: int
 
 
-# event published by the service when a book becomes available for the next visitor in its queue (or is simply returned)
-@dataclass(frozen=True)
+# Event published by the service when a book becomes available for the next visitor in its queue (or is simply returned)
 class BookReturnedEvent:
     book: BookDTO
-    reserved_by: VisitorDTO | None
+    reserved_by: VisitorDTO
+    event_date: date # new field, email must contain the date the event is released
+
+# NEW FEATURE Event published by the service when a visitor is overdue to return a book 
+@dataclass(frozen=True)
+class BorrowOverdueEvent:
+    book: BookDTO
+    borrower: VisitorDTO
+    overdue_days: int
+    event_date: date
+
+# NEW FEATURE Event published by the service when 
+@dataclass(frozen=True)
+class BookBestSellerEvent:
+    book: BookDTO

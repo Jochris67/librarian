@@ -1,8 +1,3 @@
-# simple tkinter UI (allowed by the spec sheet), follows the screens of SPEC_SHEET.pdf; it only talks to the service layer
-#   main screen      -> the main window (books + buttons)
-#   reserve screen   -> "Borrow / Reserve" (asks Lend [Y/N]; a book that is not available is reserved instead)
-#   returning screen -> "Return"
-#   reporting screen -> "Reporting" (own window)
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -20,8 +15,8 @@ class LIB_UI_LAYER():
         ttk.Label(root, textvariable=self.__HEADER, font=("TkDefaultFont", 12, "bold")).pack(padx=10, pady=(10, 4), anchor="w")
 
         # the 5 books and their state: borrowed, held for the first reserving visitor, or available
-        columns = {"id": ("No", 40), "title": ("Book", 190), "author": ("Author", 150),
-                   "status": ("Status", 270), "queue": ("Reserved by (first out first)", 220)}
+        columns = {"id": ("No", 30), "title": ("Book Title", 160), "author": ("Author", 110),
+                   "status": ("Status", 300), "queue": ("Reservation Queue", 300)}
         self.__TREE = ttk.Treeview(root, columns=list(columns), show="headings", height=5, selectmode="browse")
         for key, (text, width) in columns.items():
             self.__TREE.heading(key, text=text)
@@ -30,14 +25,14 @@ class LIB_UI_LAYER():
 
         bar = ttk.Frame(root)
         bar.pack(padx=10, pady=8, fill="x")
-        ttk.Label(bar, text="User:").pack(side="left")
+        ttk.Label(bar, text="Visitor:").pack(side="left")
         self.__VISITORS = self.__SERVICES.get_all_visitors()
-        self.__USER = ttk.Combobox(bar, values=[f"{v.visitor_id}. {v.name}" for v in self.__VISITORS],
+        self.__VISITOR = ttk.Combobox(bar, values=[f"{v.visitor_id}. {v.name}" for v in self.__VISITORS],
                                    state="readonly", width=24)
-        self.__USER.current(0)
-        self.__USER.pack(side="left", padx=(4, 12))
+        self.__VISITOR.current(0)
+        self.__VISITOR.pack(side="left", padx=(4, 12))
         for text, action in (("Borrow / Reserve", self.__borrow_or_reserve), ("Return", self.__return),
-                             ("Reporting", self.__report)):
+                             ("Visitor Reports", self.__report)):
             ttk.Button(bar, text=text, command=lambda a=action: self.__safe(a)).pack(side="left", padx=2)
 
         bar2 = ttk.Frame(root)
@@ -74,20 +69,21 @@ class LIB_UI_LAYER():
         return self.__SERVICES.get_book(int(selection[0]))
 
     def __selected_visitor(self):
-        index = self.__USER.current()
-        if index < 0: raise LIB_ERROR("Please select a user first.")
+        index = self.__VISITOR.current()
+        if index < 0: raise LIB_ERROR("Please select a visitor first.")
         return self.__VISITORS[index]
 
     # ---- screens
     def __borrow_or_reserve(self):
         book, visitor = self.__selected_book(), self.__selected_visitor()
         if self.__SERVICES.can_book(book.book_id, visitor.visitor_id):
-            if messagebox.askyesno("Lend Book", f"Hi {visitor.name},\nLend '{book.title}'?"):
+            if messagebox.askyesno("Borrow Book", 
+                                   f"Hi {visitor.name},\nborrow '{book.title}'?"):
                 self.__SERVICES.borrow_a_book(book.book_id, visitor.visitor_id)
-                messagebox.showinfo("Lend Book", f"'{book.title}' is yours, {visitor.name}.")
+                messagebox.showinfo("Borrow Book", f"'{book.title}' is yours, {visitor.name}.")
         elif messagebox.askyesno("Book not available",
-                                 f"Book is not available.\nIt will be booked for you {visitor.name},\n"
-                                 "Email will be sent if it is returned.\n\nLend [Y/N]?"):
+                                 f"Book is not available.\nIt will be reserved for you {visitor.name},\n"
+                                 "Email will be sent if it is returned.\n\nReserve ?"):
             self.__SERVICES.reserve_a_book(book.book_id, visitor.visitor_id)
             messagebox.showinfo("Reserved", f"'{book.title}' is reserved for {visitor.name}.")
         self.__refresh()
@@ -96,7 +92,7 @@ class LIB_UI_LAYER():
         book = self.__selected_book()
         if messagebox.askyesno("Returning", f"Return '{book.title}'?"):
             loan = self.__SERVICES.return_a_book(book.book_id)
-            messagebox.showinfo("Returning", f"Hi {self.__SERVICES.get_visitor(loan.visitor_id).name}\nReturning 1 books")
+            messagebox.showinfo("Returning", f"Hi {self.__SERVICES.get_visitor(loan.visitor_id).name}\nReturning 1 book")
         self.__refresh()
 
     def __advance(self):
@@ -105,14 +101,14 @@ class LIB_UI_LAYER():
 
     def __report(self):
         window = tk.Toplevel(self.__ROOT)
-        window.title("Reporting")
-        columns = {"no": ("No", 40), "user": ("User", 180), "lending": ("Lending", 80),
-                   "booking": ("Booking", 80), "returning": ("Returning", 80)}
+        window.title("Visitor Reports")
+        columns = {"no": ("No", 30), "visitor": ("Visitor", 180), "books_borrowed": ("Books Borrowed", 100),
+                   "books_reserved": ("Books Reserved", 100), "books_returned": ("Books Returned", 100)}
         tree = ttk.Treeview(window, columns=list(columns), show="headings", height=3)
         for key, (text, width) in columns.items():
             tree.heading(key, text=text)
             tree.column(key, width=width)
-        for i, r in enumerate(self.__SERVICES.report(), start=1):
-            tree.insert("", "end", values=(i, r.visitor_name, r.lending, r.booking, r.returning))
+        for i, r in enumerate(self.__SERVICES.generate_report(), start=1):
+            tree.insert("", "end", values=(i, r.visitor_name, r.books_borrowed, r.books_reserved, r.books_returned))
         tree.pack(padx=10, pady=10)
         ttk.Button(window, text="Exit", command=window.destroy).pack(pady=(0, 10))

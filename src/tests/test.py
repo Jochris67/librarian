@@ -54,7 +54,7 @@ def test_user_return_a_book(
     assert len(repo.get_all_returned_books()) == 1
     # observer: the first visitor in the queue is "emailed"
     email = tmp_path / "email_Joshua Christoper_email.txt"
-    assert email.read_text() == ("Hi Joshua Christoper, your booking Rainbow Truppe is available, "
+    assert email.read_text() == ("Hi Joshua Christoper, your books_reserved Rainbow Truppe is available, "
                                  "please pick it up at your library.")
     # the book is held for Joshua: others cannot lend it, Joshua can
     assert not service.can_book(BOOK, STEPHEN)
