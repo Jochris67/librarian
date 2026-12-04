@@ -1,4 +1,3 @@
-# LIB_REPOSITORY_LAYER is an interface; the instance will be either a real or mockup implementation.
 from datetime import date, timedelta
 from pathlib import Path
 from typing import NoReturn
@@ -25,6 +24,7 @@ class LIB_SERVICE_LAYER():
         admin_data_dir_path: Path,
         borrow_period: int,
         reserve_period: int,
+        best_seller_threshold: int,
     ) -> None:
         super().__init__()
         self.__REPOSITORY: LIB_REPOSITORY_LAYER = repository
@@ -32,6 +32,7 @@ class LIB_SERVICE_LAYER():
         self.__ADMIN_DATA_DIR: Path = admin_data_dir_path
         self.__BORROW_PERIOD: int = borrow_period  # in days
         self.__RESERVE_PERIOD: int = reserve_period  # in days
+        self.__BEST_SELLER_THRESHOLD: int = best_seller_threshold
 
         self.__EMAIL_SUBJECT = Subject()
         self.__EMAIL_SUBJECT.attach(EmailBookReturnedObserver(self.__EMAIL_DATA_DIR))
@@ -79,13 +80,13 @@ class LIB_SERVICE_LAYER():
             hold_start = queue[0].hold_start if (queue and (loan is None)) else None
             statuses.append(
                 BookStatusDTO(
-                    book.book_id,
-                    book.title,
-                    book.author,
-                    visitor_names[loan.visitor_id] if loan else None,
-                    loan.due_date if loan else None,
-                    tuple(visitor_names[item.visitor_id] for item in queue),
-                    hold_start + timedelta(days=self.__RESERVE_PERIOD - 1) if hold_start else None
+                    book_id=book.book_id,
+                    title=book.title,
+                    author=book.author,
+                    borrower=visitor_names[loan.visitor_id] if loan else None,
+                    due_date=loan.due_date if loan else None,
+                    queue=tuple(visitor_names[item.visitor_id] for item in queue),
+                    hold_until=hold_start + timedelta(days=self.__RESERVE_PERIOD - 1) if hold_start else None
                 )
             )
         return statuses
@@ -101,13 +102,11 @@ class LIB_SERVICE_LAYER():
 
     # Available books can be directly borrowed for BORROW_PERIOD days.
     def borrow_a_book(self, book_id: int, visitor_id: int) -> LinkDTO:
-        self.get_book(book_id)
-        self.get_visitor(visitor_id)
 
         if not self.can_book(book_id, visitor_id): self.__fail("Book is not available.")
 
         today = self.__REPOSITORY.get_current_date()
-        self.__REPOSITORY.remove_reservation(book_id, visitor_id)  # no-op if not reserved by this visitor
+        self.__REPOSITORY.remove_reservation(book_id, visitor_id)
         self.__REPOSITORY.add_borrowed_book(
             book_id,
             visitor_id,
@@ -131,6 +130,15 @@ class LIB_SERVICE_LAYER():
             self.__fail("You already reserved this book.")
 
         self.__REPOSITORY.add_reservation(book_id, visitor_id)
+        reserved_count = len(self.__queue_of(book_id))
+        if reserved_count > self.__BEST_SELLER_THRESHOLD:
+            self.__ADMIN_SUBJECT.notify(
+                BookBestSellerEvent(
+                    book=self.get_book(book_id), 
+                    reserved_count=reserved_count, 
+                    event_date=self.__REPOSITORY.get_current_date()
+                )
+            )
         return LinkDTO(book_id, visitor_id)
 
     # When a reserved book is returned, the first visitor in its queue gets
@@ -165,12 +173,12 @@ class LIB_SERVICE_LAYER():
 
             # check for overdue books
             for loan in loans:
-                if today >= loan.due_date:
+                if today > loan.due_date:
                     self.__EMAIL_SUBJECT.notify(
                         BorrowOverdueEvent(
                             book=self.get_book(loan.book_id),
                             borrower=self.get_visitor(loan.visitor_id),
-                            overdue_days=timedelta(days=today - loan.due_date),
+                            overdue_days=(today - loan.due_date).days,
                             event_date=today
                         )
                     )
@@ -212,7 +220,8 @@ class LIB_SERVICE_LAYER():
         self.__EMAIL_SUBJECT.notify(
             BookReturnedEvent(
                 book=book, 
-                reserved_by=self.get_visitor(reservation.visitor_id))
+                reserved_by=self.get_visitor(reservation.visitor_id),
+                event_date=self.__REPOSITORY.get_current_date())
         )
 
     def __loan_of(self, book_id: int) -> LoanDTO | None:

@@ -46,12 +46,13 @@ class BookStatusDTO:
     book_id: int
     title: str
     author: str
-    borrower: str | None        # name of the current borrower
+    borrower: str | None 
     due_date: date | None
-    queue: tuple[str, ...]      # names of the reserving visitors, first out first
-    hold_until: date | None     # last day the first in queue has exclusive access (book returned, waiting for pickup)
+    queue: tuple[str, ...] # reservation queue
+    hold_until: date | None # last day the first in queue has exclusive access (book returned, waiting for pickup)
 
 
+# used for book reports
 @dataclass(frozen=True)
 class ReportRowDTO:
     visitor_name: str
@@ -60,13 +61,14 @@ class ReportRowDTO:
     books_returned: int
 
 
-# Event published by the service when a book becomes available for the next visitor in its queue (or is simply returned)
+# event published by the service when a book becomes available for the next visitor in its queue (or is simply returned)
+@dataclass(frozen=True)
 class BookReturnedEvent:
     book: BookDTO
     reserved_by: VisitorDTO
-    event_date: date # new field, email must contain the date the event is released
+    event_date: date
 
-# NEW FEATURE Event published by the service when a visitor is overdue to return a book 
+# event published by the service when a visitor is overdue to return a book 
 @dataclass(frozen=True)
 class BorrowOverdueEvent:
     book: BookDTO
@@ -74,7 +76,9 @@ class BorrowOverdueEvent:
     overdue_days: int
     event_date: date
 
-# NEW FEATURE Event published by the service when 
+# event published by the service when a book is reserved a lot
 @dataclass(frozen=True)
 class BookBestSellerEvent:
     book: BookDTO
+    reserved_count: int
+    event_date: date

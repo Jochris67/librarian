@@ -54,6 +54,7 @@ class LIB_REPOSITORY_LAYER(ABC):
     @abstractmethod
     def add_a_returned_book(self, loan: LoanDTO, return_date: date) -> None: ...
 
+
 def create_repository(mode: ExecMode) -> LIB_REPOSITORY_LAYER:
     """Construct the selected repository at the application composition point."""
     match mode:
