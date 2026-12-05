@@ -1,5 +1,6 @@
 admin_data/
 email_data/
+/src/repository/db_config.py
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
