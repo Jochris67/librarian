@@ -100,5 +100,7 @@ INSERT INTO books (title, author, description) VALUES
 
 INSERT INTO visitor (name) VALUES
     ("Neil Yapson"),
-    ("Joshua Christoper"),
-    ("Stephen Matthews");
+    ("Joshua Chrispoter"),
+    ("Stephen Matthews"),
+    ("Sangar"),
+    ("Jemot");
