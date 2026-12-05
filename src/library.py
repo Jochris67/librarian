@@ -10,7 +10,7 @@ DEFAULT_BORROW_PERIOD = 7 # visitor may borrow for x days
 # set default reserve period in days for service layer
 DEFAULT_RESERVE_PERIOD = 2 # book may be reserved for x days
 # a book reserved by MORE than this many visitors at one time is reported to the admin
-BEST_SELLER_THRESHOLD = 2
+BEST_SELLER_THRESHOLD = 1
 
 # resolved by relative path from this program's path
 BASE_DIR = Path(__file__).resolve().parent.parent # outside of src
