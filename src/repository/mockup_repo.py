@@ -18,8 +18,8 @@ VISITORS = ["Neil Yapson", "Joshua Christoper", "Stephen Matthews"]
 
 class MOCKUP_REPOSITORY(LIB_REPOSITORY_LAYER):
     def __init__(self):
-        self.__BOOKS = [BookDTO(i, t, a) for i, (t, a) in enumerate(BOOKS, start=1)]
-        self.__VISITORS = [VisitorDTO(i, n) for i, n in enumerate(VISITORS, start=1)]
+        self.__BOOKS = [BookDTO(book_id, title, author) for book_id, (title, author) in enumerate(BOOKS, start=1)]
+        self.__VISITORS = [VisitorDTO(visitor_id, visitor_name) for visitor_id, visitor_name in enumerate(VISITORS, start=1)]
         self.__TODAY: date = date.today()
         self.__LOANS: list[LoanDTO] = []
         self.__RESERVATIONS: list[ReservationDTO] = []
