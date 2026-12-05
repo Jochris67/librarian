@@ -1,7 +1,6 @@
 # Immutable DTOs returned by the repository/service layers
 from dataclasses import dataclass
-from datetime import date
-
+from datetime import date 
 
 @dataclass(frozen=True)
 class BookDTO:
@@ -9,19 +8,16 @@ class BookDTO:
     title: str
     author: str
 
-
 @dataclass(frozen=True)
 class VisitorDTO:
     visitor_id: int
     name: str
-
 
 # one (book, visitor) link: used for the returned-books log
 @dataclass(frozen=True)
 class LinkDTO:
     book_id: int
     visitor_id: int
-
 
 # a book currently borrowed
 @dataclass(frozen=True)
@@ -31,14 +27,12 @@ class LoanDTO:
     borrow_date: date
     due_date: date
 
-
 # a visitor waiting in the FIFO queue of a book; hold_start is set (to a date) while this visitor has the exclusive right to borrow it
 @dataclass(frozen=True)
 class ReservationDTO:
     book_id: int
     visitor_id: int
     hold_start: date | None
-
 
 # everything the UI needs to show about one book
 @dataclass(frozen=True)
@@ -51,7 +45,6 @@ class BookStatusDTO:
     queue: tuple[str, ...] # reservation queue
     hold_until: date | None # last day the first in queue has exclusive access (book returned, waiting for pickup)
 
-
 # used for book reports
 @dataclass(frozen=True)
 class ReportRowDTO:
@@ -59,7 +52,6 @@ class ReportRowDTO:
     books_borrowed: int
     books_reserved: int
     books_returned: int
-
 
 # event published by the service when a book becomes available for the next visitor in its queue (or is simply returned)
 @dataclass(frozen=True)
