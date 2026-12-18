@@ -14,7 +14,7 @@ class Subject:
     def __init__(self):
         self.__OBSERVERS: list[Observer] = []
 
-    def attach(self, observer: Observer) -> None:
+    def subscribe(self, observer: Observer) -> None:
         self.__OBSERVERS.append(observer)
 
     def notify(self, event) -> None:

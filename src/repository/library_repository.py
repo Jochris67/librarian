@@ -8,51 +8,51 @@ from services.cli_arg_parser import ExecMode
 
 class LIB_REPOSITORY_LAYER(ABC):
     @abstractmethod
-    def get_all_books(self) -> list[BookDTO]: ...
+    def get_all_books(self) -> list[BookDTO]: pass
     @abstractmethod
-    def get_book(self, book_id: int) -> BookDTO | None: ...
+    def get_book(self, book_id: int) -> BookDTO | None: pass
 
 
     @abstractmethod
-    def get_all_visitors(self) -> list[VisitorDTO]: ...
+    def get_all_visitors(self) -> list[VisitorDTO]: pass
     @abstractmethod
-    def get_visitor(self, visitor_id: int) -> VisitorDTO | None: ...
+    def get_visitor(self, visitor_id: int) -> VisitorDTO | None: pass
 
 
     @abstractmethod
-    def get_current_date(self) -> date: ...
+    def get_current_date(self) -> date: pass
     @abstractmethod
-    def set_current_date(self, new_date: date) -> None: ...
+    def set_current_date(self, new_date: date) -> None: pass
 
 
     @abstractmethod
-    def get_all_borrowed_books(self) -> list[LoanDTO]: ...
+    def get_all_borrowed_books(self) -> list[LoanDTO]: pass
     @abstractmethod
-    def get_borrowed_book(self, book_id: int) -> LoanDTO | None: ...
+    def get_borrowed_book(self, book_id: int) -> LoanDTO | None: pass
     @abstractmethod
-    def add_borrowed_book(self, book_id: int, visitor_id: int, borrow_date: date, due_date: date) -> None: ...
+    def add_borrowed_book(self, book_id: int, visitor_id: int, borrow_date: date, due_date: date) -> None: pass
     @abstractmethod
-    def remove_borrowed_book(self, book_id: int) -> None: ...
+    def remove_borrowed_book(self, book_id: int) -> None: pass
 
 
     @abstractmethod
-    def get_all_reservations(self) -> list[ReservationDTO]: ...
+    def get_all_reservations(self) -> list[ReservationDTO]: pass
     @abstractmethod
-    def get_reservation(self, book_id: int, visitor_id: int) -> ReservationDTO | None: ...
+    def get_reservation(self, book_id: int, visitor_id: int) -> ReservationDTO | None: pass
     @abstractmethod
-    def add_reservation(self, book_id: int, visitor_id: int) -> None: ...
+    def add_reservation(self, book_id: int, visitor_id: int) -> None: pass
     @abstractmethod
-    def set_reservation_hold(self, book_id: int, visitor_id: int, hold_start: date) -> None: ...
+    def set_reservation_hold(self, book_id: int, visitor_id: int, hold_start: date) -> None: pass
     @abstractmethod
-    def remove_reservation(self, book_id: int, visitor_id: int) -> None: ...
+    def remove_reservation(self, book_id: int, visitor_id: int) -> None: pass
 
 
     @abstractmethod
-    def get_all_returned_books(self) -> list[LinkDTO]: ...
+    def get_all_returned_books(self) -> list[LinkDTO]: pass
     @abstractmethod
-    def get_returned_book(self, book_id: int) -> LinkDTO | None: ...
+    def get_returned_book(self, book_id: int) -> LinkDTO | None: pass
     @abstractmethod
-    def add_a_returned_book(self, loan: LoanDTO, return_date: date) -> None: ...
+    def add_a_returned_book(self, loan: LoanDTO, return_date: date) -> None: pass
 
 
 def create_repository(mode: ExecMode) -> LIB_REPOSITORY_LAYER:

@@ -11,7 +11,7 @@ USE library_db;
 -- no need for proper 3NF or complete database structure, simple, logical, robust demo
 
 
--- FIXED 5 distinct books READ ONLY
+-- FIXED distinct books READ ONLY
 -- 1 books : 1 currently_borrrowed_books
 -- each book can only exist one at a time in currently_borrowed_books
 CREATE TABLE books (
@@ -22,7 +22,7 @@ CREATE TABLE books (
 ) ENGINE=InnoDB;
 
 
--- FIXED 3 visitor identities READ ONLY
+-- FIXED visitor identities READ ONLY
 -- 1 visitor : M currently_borrowed_books 
 -- each visitor can borrow any number of books at a time
 CREATE TABLE visitor (
@@ -101,6 +101,4 @@ INSERT INTO books (title, author, description) VALUES
 INSERT INTO visitor (name) VALUES
     ("Neil Yapson"),
     ("Joshua Chrispoter"),
-    ("Stephen Matthews"),
-    ("Sangar"),
-    ("Jemot");
+    ("Stephen Matthews");

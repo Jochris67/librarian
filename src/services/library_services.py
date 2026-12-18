@@ -35,11 +35,11 @@ class LIB_SERVICE_LAYER():
         self.__BEST_SELLER_THRESHOLD: int = best_seller_threshold
 
         self.__EMAIL_SUBJECT = Subject()
-        self.__EMAIL_SUBJECT.attach(EmailBookReturnedObserver(self.__EMAIL_DATA_DIR))
-        self.__EMAIL_SUBJECT.attach(EmailBookOverdueObserver(self.__EMAIL_DATA_DIR))
+        self.__EMAIL_SUBJECT.subscribe(EmailBookReturnedObserver(self.__EMAIL_DATA_DIR))
+        self.__EMAIL_SUBJECT.subscribe(EmailBookOverdueObserver(self.__EMAIL_DATA_DIR))
 
         self.__ADMIN_SUBJECT = Subject()
-        self.__ADMIN_SUBJECT.attach(AdminBestSellerObserver(self.__ADMIN_DATA_DIR))
+        self.__ADMIN_SUBJECT.subscribe(AdminBestSellerObserver(self.__ADMIN_DATA_DIR))
 
     # ---- lookups
     def get_all_books(self) -> list[BookDTO]:

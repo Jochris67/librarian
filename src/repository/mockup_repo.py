@@ -5,7 +5,6 @@ from datetime import date
 from repository.dto import BookDTO, VisitorDTO, LinkDTO, LoanDTO, ReservationDTO
 from repository.library_repository import LIB_REPOSITORY_LAYER
 
-# predefined data
 BOOKS = [
     ("Rainbow Truppe", "Andrea Hirata"),
     ("Clean Code", "Robert C. Martin"),
